@@ -86,4 +86,3 @@ if __name__ == "__main__":
     finally:
         cleanup(camera)
 
-# MADE BY AFFAN_AQDAS
