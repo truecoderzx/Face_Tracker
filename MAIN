@@ -1,0 +1,89 @@
+import cv2
+import sys
+
+
+
+def setup_camera_and_detector():
+    """
+    Initializes the webcam and loads the face detection model.
+    """
+    
+    
+    face_cascade = cv2.CascadeClassifier('haarcascade_frontalface_default.xml')
+
+    
+    if face_cascade.empty():
+        print("Error: Could not load the Haar Cascade classifier XML file.")
+        print("Please ensure 'haarcascade_frontalface_default.xml' is in the same folder as this script.")
+        sys.exit()
+
+    
+    camera = cv2.VideoCapture(0)
+
+    
+    if not camera.isOpened():
+        print("Error: Could not open webcam.")
+        sys.exit()
+
+    return camera, face_cascade
+
+def process_video_stream(camera, face_cascade):
+    """
+    Reads the video stream, detects faces, and displays the output.
+    """
+    print("Camera feed opened. Press 'q' to quit.")
+    
+    while True:
+        
+        ret, frame = camera.read()
+
+        
+        if not ret:
+            print("Error: Failed to read frame from camera.")
+            break
+
+        
+        gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+        
+        
+        faces = face_cascade.detectMultiScale(
+            gray_frame,
+            scaleFactor=1.1,
+            minNeighbors=5,
+            minSize=(30, 30),
+            flags=cv2.CASCADE_SCALE_IMAGE
+        )
+
+        
+        for (x, y, w, h) in faces:
+            
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)
+            
+        
+        cv2.imshow('Face Detection', frame)
+
+        
+        
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+def cleanup(camera):
+    """
+    Releases the camera and closes all OpenCV windows.
+    """
+    camera.release()
+    cv2.destroyAllWindows()
+    print("Camera and windows closed. Goodbye!")
+
+# Main entry point of the script
+if __name__ == "__main__":
+    camera, face_cascade = setup_camera_and_detector()
+    try:
+        process_video_stream(camera, face_cascade)
+    except Exception as e:
+        print(f"An error occurred: {e}")
+    finally:
+        cleanup(camera)
+
+# MADE BY AFFAN_AQDAS
